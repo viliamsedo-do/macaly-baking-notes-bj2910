@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Authenticated, Unauthenticated } from "convex/react"
-import { useAction, useMutation, usePaginatedQuery, useQuery } from "convex/react"
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react"
 import { useAuthActions } from "@convex-dev/auth/react"
 import { useTranslation } from "react-i18next"
 
@@ -682,9 +682,8 @@ function ProPage() {
     }
   }, [yeasts])
 
-  const createUpload = useAction(api.appFiles.createUpload)
-  const finalizeLogPhoto = useAction(api.appFiles.finalizeLogPhoto)
-  const deleteLogWithPhoto = useAction(api.appFiles.deleteLogWithPhoto)
+  const generateUploadUrl = useMutation(api.photos.generateUploadUrl)
+  const createLogWithPhoto = useMutation(api.photos.createLogWithPhoto)
 
   const createRecipe = useMutation(api.baking.createRecipe)
   const deleteRecipe = useMutation(api.baking.deleteRecipe)
@@ -1209,19 +1208,16 @@ function ProPage() {
       }
 
       if (photo) {
-        const grant = await createUpload({
-          filename: photo.name,
-          contentType: photo.type || "application/octet-stream",
-          fileSize: photo.size,
-          visibility: "public",
-        })
-        const response = await fetch(grant.uploadUrl, {
-          method: grant.method,
-          headers: grant.headers,
+        const uploadUrl = await generateUploadUrl()
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": photo.type || "application/octet-stream" },
           body: photo,
         })
         if (!response.ok) throw new Error(`Upload failed (${response.status})`)
-        await finalizeLogPhoto({ fileId: grant.fileId, ...base })
+        const { storageId } = (await response.json()) as { storageId: string }
+        const logId = await createLogWithPhoto({ storageId: storageId as never, ...base })
+        if (!logId) throw new Error("Photo rejected (not an image or over 15 MB)")
         clearPhoto()
       } else {
         await createLog(base)
@@ -1235,13 +1231,9 @@ function ProPage() {
     }
   }
 
-  const handleDeleteLog = async (id: string, hasPhoto: boolean) => {
+  const handleDeleteLog = async (id: string) => {
     try {
-      if (hasPhoto) {
-        await deleteLogWithPhoto({ id: id as never })
-      } else {
-        await deleteLog({ id: id as never })
-      }
+      await deleteLog({ id: id as never })
     } catch (err) {
       console.error("Delete log failed:", err)
     }
@@ -2133,7 +2125,7 @@ function ProPage() {
                     <button
                       type="button"
                       className="text-xs text-destructive underline cursor-pointer mt-1.5"
-                      onClick={() => void handleDeleteLog(l._id, !!l.photoFileId)}
+                      onClick={() => void handleDeleteLog(l._id)}
                     >
                       {t("history.delete")}
                     </button>

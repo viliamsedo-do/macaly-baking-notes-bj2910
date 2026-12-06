@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server"
 import { mutation, query } from "./_generated/server"
 import { v } from "convex/values"
+import { requireUser } from "./authHelpers"
 
 // ---------- MÚKY ----------
 
@@ -14,15 +15,17 @@ const flourValidator = v.object({
 export const listFlours = query({
   args: {},
   returns: v.array(flourValidator),
-  handler: async (ctx) =>
-    // číselník je malý a editovaný zřídka; kapped zobrazení je produktové chování
-    ctx.db.query("flours").withIndex("by_name").order("asc").collect(),
+  handler: async (ctx) => {
+    await requireUser(ctx)
+    return ctx.db.query("flours").withIndex("by_name").order("asc").collect()
+  },
 })
 
 export const addFlour = mutation({
   args: { name: v.string(), protein: v.number() },
   returns: v.id("flours"),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     const name = args.name.trim()
     if (!name) throw new Error("Názov múky je povinný")
     if (args.protein <= 0 || args.protein > 50) {
@@ -36,6 +39,7 @@ export const updateFlour = mutation({
   args: { id: v.id("flours"), name: v.string(), protein: v.number() },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     await ctx.db.patch(args.id, {
       name: args.name.trim() || "Bez názvu",
       protein: args.protein,
@@ -48,6 +52,7 @@ export const deleteFlour = mutation({
   args: { id: v.id("flours") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     await ctx.db.delete(args.id)
     return null
   },
@@ -65,14 +70,17 @@ const yeastValidator = v.object({
 export const listYeasts = query({
   args: {},
   returns: v.array(yeastValidator),
-  handler: async (ctx) =>
-    ctx.db.query("yeasts").withIndex("by_name").order("asc").collect(),
+  handler: async (ctx) => {
+    await requireUser(ctx)
+    return ctx.db.query("yeasts").withIndex("by_name").order("asc").collect()
+  },
 })
 
 export const addYeast = mutation({
   args: { name: v.string(), type: v.string() },
   returns: v.id("yeasts"),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     const name = args.name.trim()
     if (!name) throw new Error("Názov droždia je povinný")
     if (!["instant", "fresh"].includes(args.type)) {
@@ -86,6 +94,7 @@ export const deleteYeast = mutation({
   args: { id: v.id("yeasts") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     await ctx.db.delete(args.id)
     return null
   },
@@ -103,14 +112,17 @@ const fermentValidator = v.object({
 export const listFerments = query({
   args: {},
   returns: v.array(fermentValidator),
-  handler: async (ctx) =>
-    ctx.db.query("ferments").withIndex("by_name").order("asc").collect(),
+  handler: async (ctx) => {
+    await requireUser(ctx)
+    return ctx.db.query("ferments").withIndex("by_name").order("asc").collect()
+  },
 })
 
 export const addFerment = mutation({
   args: { name: v.string(), hydration: v.number() },
   returns: v.id("ferments"),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     const name = args.name.trim()
     if (!name) throw new Error("Názov predkvasu je povinný")
     if (args.hydration < 30 || args.hydration > 150) {
@@ -124,6 +136,7 @@ export const deleteFerment = mutation({
   args: { id: v.id("ferments") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireUser(ctx)
     await ctx.db.delete(args.id)
     return null
   },
@@ -160,6 +173,7 @@ export const seedDefaults = mutation({
     ferments: v.number(),
   }),
   handler: async (ctx) => {
+    await requireUser(ctx)
     const existingFlours = await ctx.db.query("flours").take(1)
     const existingYeasts = await ctx.db.query("yeasts").take(1)
     const existingFerments = await ctx.db.query("ferments").take(1)

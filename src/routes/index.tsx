@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useMutation, usePaginatedQuery } from 'convex/react'
+import { useConvexAuth, useMutation, usePaginatedQuery } from 'convex/react'
 import { useTranslation } from 'react-i18next'
 
 import { api } from '@/convex/_generated/api'
@@ -343,17 +343,18 @@ export function RouteComponent() {
     .map((f) => `${f.name} (${f.pct}%)`)
     .join(' + ')}`
 
-  // Convex: recepty + denník
+  // Convex: recepty + denník (len pre prihláseného používateľa)
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth()
   const {
     results: savedRecipes,
     status: recipesStatus,
     loadMore: loadMoreRecipes,
-  } = usePaginatedQuery(api.baking.listRecipes, {}, { initialNumItems: 10 })
+  } = usePaginatedQuery(api.baking.listRecipes, isAuthenticated ? {} : 'skip', { initialNumItems: 10 })
   const {
     results: logs,
     status: logsStatus,
     loadMore: loadMoreLogs,
-  } = usePaginatedQuery(api.baking.listLogs, {}, { initialNumItems: 10 })
+  } = usePaginatedQuery(api.baking.listLogs, isAuthenticated ? {} : 'skip', { initialNumItems: 10 })
 
   const createRecipe = useMutation(api.baking.createRecipe)
   const deleteRecipe = useMutation(api.baking.deleteRecipe)
@@ -369,8 +370,21 @@ export function RouteComponent() {
       flours: f.flours.map((s, i) => (i === idx ? { ...s, ...patch } : s)),
     }))
 
+  const signInHint = (
+    <p className="text-sm text-muted-foreground m-0" data-testid="sign-in-hint">
+      {t('app.signInHint')}{' '}
+      <Link to="/pro" className="font-semibold text-crust-deep underline">
+        {t('app.signInLink')}
+      </Link>
+    </p>
+  )
+
   const handleSaveRecipe = async () => {
     setSaveError('')
+    if (!isAuthenticated) {
+      setSaveError(t('app.signInHint'))
+      return
+    }
     // Ak je pole prázdne, použije sa automaticky navrhnutý názov
     const name = recipeName.trim() || suggestedRecipeName
     setPendingAction('recipe')
@@ -420,8 +434,12 @@ export function RouteComponent() {
   }
 
   const handleSaveLog = async () => {
-    setPendingAction('log')
     setSaveError('')
+    if (!isAuthenticated) {
+      setSaveError(t('app.signInHint'))
+      return
+    }
+    setPendingAction('log')
     try {
       await createLog({
         flourTotal: form.flourWeight || 500,
@@ -484,7 +502,9 @@ export function RouteComponent() {
             className="rounded-lg bg-secondary/50 p-3 mb-3"
             data-state={recipesStatus === 'LoadingFirstPage' ? 'loading' : 'ready'}
           >
-            {recipesStatus === 'LoadingFirstPage' ? (
+            {!authLoading && !isAuthenticated ? (
+              signInHint
+            ) : recipesStatus === 'LoadingFirstPage' ? (
               <p className="text-sm text-muted-foreground m-0">{t('recipes.loading')}</p>
             ) : savedRecipes.length === 0 ? (
               <p className="text-sm text-muted-foreground m-0">
@@ -839,7 +859,9 @@ export function RouteComponent() {
         <section className={cardClass} data-testid="history-card">
           <SectionTitle n="4.">{t('history.title')}</SectionTitle>
           <div data-state={logsStatus === 'LoadingFirstPage' ? 'loading' : 'ready'} data-testid="logs-container">
-            {logsStatus === 'LoadingFirstPage' ? (
+            {!authLoading && !isAuthenticated ? (
+              signInHint
+            ) : logsStatus === 'LoadingFirstPage' ? (
               <p className="text-sm text-muted-foreground">{t('history.loading')}</p>
             ) : logs.length === 0 ? (
               <p className="text-sm text-muted-foreground">

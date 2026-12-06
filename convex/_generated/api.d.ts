@@ -9,12 +9,12 @@
  */
 
 import type * as ResendOTP from "../ResendOTP.js";
-import type * as appFiles from "../appFiles.js";
 import type * as auth from "../auth.js";
+import type * as authHelpers from "../authHelpers.js";
 import type * as baking from "../baking.js";
 import type * as catalog from "../catalog.js";
 import type * as http from "../http.js";
-import type * as macaly from "../macaly.js";
+import type * as photos from "../photos.js";
 
 import type {
   ApiFromModules,
@@ -24,12 +24,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   ResendOTP: typeof ResendOTP;
-  appFiles: typeof appFiles;
   auth: typeof auth;
+  authHelpers: typeof authHelpers;
   baking: typeof baking;
   catalog: typeof catalog;
   http: typeof http;
-  macaly: typeof macaly;
+  photos: typeof photos;
 }>;
 
 /**

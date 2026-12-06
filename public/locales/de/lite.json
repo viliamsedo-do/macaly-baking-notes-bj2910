@@ -3,7 +3,9 @@
     "title": "🍞 Bäckertagebuch & Timer",
     "subtitle": "Dynamische Hefe-Anpassung je nach Arbeitsbeginn",
     "lite": "Lite",
-    "pro": "PRO →"
+    "pro": "PRO →",
+    "signInHint": "Rezepte und das Backtagebuch werden nur nach der Anmeldung gespeichert.",
+    "signInLink": "Anmelden"
   },
   "lang": {
     "sk": "Slovenčina",

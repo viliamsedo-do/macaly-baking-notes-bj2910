@@ -75,6 +75,9 @@ export default defineSchema({
     yeastBrand: v.string(),
     rating: v.number(), // 1 - 5
     notes: v.string(),
+    // Fotka v úložisku Convexu
+    photoStorageId: v.optional(v.id("_storage")),
+    // Staré polia z Macaly – ponechané kvôli presunu dát
     photoFileId: v.optional(v.string()),
     photoUrl: v.optional(v.string()),
     photoContentType: v.optional(v.string()),
