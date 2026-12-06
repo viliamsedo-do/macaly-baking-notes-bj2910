@@ -3,7 +3,9 @@
     "title": "🍞 Baking Diary & Timer",
     "subtitle": "Dynamic yeast adjustment based on your work departure",
     "lite": "Lite",
-    "pro": "PRO →"
+    "pro": "PRO →",
+    "signInHint": "Recipes and the baking log are saved only when you are signed in.",
+    "signInLink": "Sign in"
   },
   "lang": {
     "sk": "Slovenčina",

@@ -3,7 +3,9 @@
     "title": "🍞 Pekařský Deník & Časovač",
     "subtitle": "Dynamické přizpůsobení droždí podle odchodu do práce",
     "lite": "Lite",
-    "pro": "PRO →"
+    "pro": "PRO →",
+    "signInHint": "Recepty a deník se ukládají jen po přihlášení.",
+    "signInLink": "Přihlásit se"
   },
   "lang": {
     "sk": "Slovenčina",
